@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Scoreboard with Glow & Music</title>
+<style>
+  body {
+    height: 100vh;
+    margin: 0;
+    background: linear-gradient(to bottom right, #0d1b2a, #1b263b);
+    font-family: sans-serif;
+    color: white;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: center;
+    padding-top: 50px;
+    box-sizing: border-box;
+  }
+
+  .side-container {
+    display: flex;
+    justify-content: space-between;
+    width: 80%;
+    max-width: 800px;
+    margin-bottom: 50px;
+  }
+
+  .counter-group {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .team-name-input {
+    font-size: 28px;
+    font-weight: bold;
+    margin-bottom: 10px;
+    text-align: center;
+    color: #ffffff;
+    background: rgba(0, 0, 0, 0.3);
+    border: none;
+    border-radius: 12px;
+    padding: 10px 20px;
+    min-width: 100px;
+    max-width: 250px;
+    width: auto;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.5);
+    text-overflow: ellipsis;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  .team-name-input:focus {
+    outline: none;
+    background: rgba(0, 0, 0, 0.6);
+    box-shadow: 0 4px 10px rgba(0,0,0,0.7);
+  }
+
+  .counter {
+    font-size: 48px;
+    display: inline-block;
+    transform-origin: center;
+    text-align: center;
+    transition: text-shadow 0.3s ease;
+  }
+
+  @keyframes pop {
+    0% { transform: scale(1); }
+    25% { transform: scale(1.5); }
+    50% { transform: scale(1.3); }
+    100% { transform: scale(1); }
+  }
+
+  #left-counter {
+    text-shadow: 0 0 5px #ffffff, 0 0 10px #1f77b4, 0 0 20px #1f77b4;
+  }
+  #left-counter.pop {
+    animation: pop 0.3s ease-in-out forwards;
+    text-shadow: 0 0 10px #ffffff, 0 0 20px #1f77b4, 0 0 40px #1f77b4;
+  }
+
+  #right-counter {
+    text-shadow: 0 0 5px #ffffff, 0 0 10px #ff7f0e, 0 0 20px #ff7f0e;
+  }
+  #right-counter.pop {
+    animation: pop 0.3s ease-in-out forwards;
+    text-shadow: 0 0 10px #ffffff, 0 0 20px #ff7f0e, 0 0 40px #ff7f0e;
+  }
+
+  .button-group {
+    display: flex;
+    gap: 10px;
+  }
+
+  button {
+    display: inline-block;
+    padding: 10px 20px;
+    cursor: pointer;
+    font-family: sans-serif;
+    font-size: 16px;
+    text-align: center;
+    border-radius: 5px;
+    border: none;
+    transition: all 0.2s;
+  }
+
+  #left-add { background-color: #1f77b4; color: #fff; }
+  #left-add:hover { background-color: #0b3d91; transform: scale(1.2); }
+
+  #right-add { background-color: #ff7f0e; color: #000; }
+  #right-add:hover { background-color: #b35400; transform: scale(1.2); }
+
+  #left-sub { background-color: #0b3d91; color: #fff; }
+  #left-sub:hover { background-color: #07306b; transform: scale(1.2); }
+
+  #right-sub { background-color: #b35400; color: #000; }
+  #right-sub:hover { background-color: #803800; transform: scale(1.2); }
+
+  #reset-button {
+    margin-top: 30px;
+    background-color: #6c757d;
+    color: #fff;
+    padding: 10px 25px;
+    font-size: 18px;
+  }
+  #reset-button:hover { background-color: #495057; transform: scale(1.2); }
+
+  #music-button {
+    margin-top: 20px;
+    background-color: #28a745;
+    color: #fff;
+    padding: 10px 25px;
+    font-size: 18px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  #music-button:hover { background-color: #1e7e34; transform: scale(1.2); }
+
+  @media screen and (max-width: 600px) {
+    .side-container { flex-direction: column; align-items: center; gap: 40px; width: 100%; }
+    .counter-group { width: 80%; }
+    .button-group { justify-content: center; }
+    button { padding: 15px 25px; font-size: 18px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="side-container">
+  <div class="counter-group">
+    <input type="text" class="team-name-input" value="Team A">
+    <div id="left-counter" class="counter">0</div>
+    <div class="button-group">
+      <button id="left-add">+1</button>
+      <button id="left-sub">-1</button>
+    </div>
+  </div>
+
+  <div class="counter-group">
+    <input type="text" class="team-name-input" value="Team B">
+    <div id="right-counter" class="counter">0</div>
+    <div class="button-group">
+      <button id="right-add">+1</button>
+      <button id="right-sub">-1</button>
+    </div>
+  </div>
+</div>
+
+<div>
+  <button id="reset-button">Reset Scores</button>
+  <button id="music-button">🎵 Music</button>
+</div>
+
+<script>
+  // Score counters
+  const leftCounter = document.getElementById('left-counter');
+  const rightCounter = document.getElementById('right-counter');
+  let leftValue = 0, rightValue = 0;
+
+  const leftAdd = document.getElementById('left-add');
+  const leftSub = document.getElementById('left-sub');
+  const rightAdd = document.getElementById('right-add');
+  const rightSub = document.getElementById('right-sub');
+  const resetButton = document.getElementById('reset-button');
+
+  function popNumber(counterElement) {
+    counterElement.classList.remove('pop');
+    void counterElement.offsetWidth;
+    counterElement.classList.add('pop');
+  }
+
+  leftAdd.addEventListener('click', () => { leftValue++; leftCounter.textContent = leftValue; popNumber(leftCounter); });
+  leftSub.addEventListener('click', () => { leftValue--; leftCounter.textContent = leftValue; popNumber(leftCounter); });
+  rightAdd.addEventListener('click', () => { rightValue++; rightCounter.textContent = rightValue; popNumber(rightCounter); });
+  rightSub.addEventListener('click', () => { rightValue--; rightCounter.textContent = rightValue; popNumber(rightCounter); });
+
+  resetButton.addEventListener('click', () => {
+    leftValue = 0; rightValue = 0;
+    leftCounter.textContent = leftValue;
+    rightCounter.textContent = rightValue;
+    popNumber(leftCounter);
+    popNumber(rightCounter);
+  });
+
+  // Single-song looping music
+  const musicButton = document.getElementById('music-button');
+  let isPlaying = false;
+  const audio = new Audio('track1.mp3'); // your MP3 file in the same folder
+  audio.loop = true; // loop continuously
+
+  musicButton.addEventListener('click', () => {
+    if (!isPlaying) {
+      isPlaying = true;
+      audio.play().catch(err => console.log(err));
+      musicButton.textContent = '🔊 Music On';
+    } else {
+      isPlaying = false;
+      audio.pause();
+      audio.currentTime = 0;
+      musicButton.textContent = '🎵 Music';
+    }
+  });
+</script>
+
+</body>
+</html>
